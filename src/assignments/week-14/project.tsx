@@ -509,7 +509,7 @@ export function finalDraft() {
               
             </div>
           )}
-          {(!toolTip && !lineToolTip) && (
+          {(!toolTip && !lineToolTip && useLineChart) && (
             <div
               className="relative mt-5 min-w-0 flex-1 rounded p-2 shadow-lg"
               style={{
