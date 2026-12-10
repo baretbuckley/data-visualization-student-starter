@@ -27,6 +27,7 @@
     "plotly.js": "^4.1.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "react-range-slider-input": "^3.3.5",
     "react-router": "^7.13.2",
     "react-tooltip": "^6.0.8",
     "tailwindcss": "^4.2.2",
@@ -56,6 +57,7 @@
     "plotly.js@4.1.0": true,
     "d3-hexbin@0.2.2": true,
     "d3@7.9.0": true,
-    "es5-ext@0.10.64": true
+    "es5-ext@0.10.64": true,
+    "react-range-slider-input@3.3.5": true
   }
 }

@@ -11,6 +11,7 @@ import { ProjectAddedInteraction } from './week-10/project';
 import { ProjectSecondAddedInteraction } from './week-11/project';
 import { App as Week12Project } from './week-12/App.jsx';
 import { week13ProjectStage } from './week-13/project';
+import { finalDraft } from './week-14/project.js';
 
 export interface Assignment {
   id: string;
@@ -79,6 +80,11 @@ export const assignments: Assignment[] = [
     name: 'Week 13',
     component: week13ProjectStage,
   },
+  {
+    id: '14',
+    name: 'Week 14',
+    component: finalDraft,
+  }
 ];
 
 export const assignmentsMap = new Map(assignments.map((ex) => [ex.id, ex]));
