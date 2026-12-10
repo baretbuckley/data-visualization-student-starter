@@ -308,51 +308,88 @@ export function MultiOpLineGraph(
     .attr('stroke', bkgTickColor)
     .attr('stroke-width', 1.5);
 
-  graph
-    .append('g')
-    .selectAll('rect')
-    .data([0])
-    .join('rect')
-    .attr('y', 0)
-    .attr('x', 0)
-    .attr('height', plotHeight)
-    .attr('width', plotWidth)
-    .attr('fill', '#00000000')
-    .on('mousemove', (event) => {
-      const plotNode = graph.node();
-      if (!plotNode) return;
+  svgSel
+      .on('mousemove.range-guide', (event) => {
+        const plotNode = graph.node();
+        if (!plotNode) return;
+        const [mouseX, mouseY] = d3.pointer(event, plotNode);
+        const x = xScale.invert(mouseX);
+        const closest = getClosestPoint(x);
 
-      const [mouseX, mouseY] = d3.pointer(event, plotNode);
-      const x = xScale.invert(mouseX);
-      const closest = getClosestPoint(x);
+        const selectOp = nearestOpLine(points, mouseX, mouseY,
+          xScale, yScale, 15);
 
-      const selectOp = nearestOpLine(points, mouseX, mouseY,
-        xScale, yScale, 10);
+        const average = (!closest) ? null : getAverageAtSize(closest.point.size);
+        const operationPoint = (selectOp && closest)
+          ? getOperationAtSize(selectOp, closest.point.size)
+          : null;
 
-      const average = (!closest) ? null : getAverageAtSize(closest.point.size);
-      const operationPoint = (selectOp && closest)
-        ? getOperationAtSize(selectOp, closest.point.size)
-        : null;
+        const toolTip = (!closest || !average) ? null : {
+          size: closest.point.size,
+          handV: average.handV,
+          autoV: average.autoV,
+          operationName: operationPoint && selectOp ? selectOp : undefined,
+          operationHandV: operationPoint?.hand,
+          operationAutoV: operationPoint?.auto,
+        };
 
-      const toolTip = (!closest || !average) ? null : {
-        size: closest.point.size,
-        handV: average.handV,
-        autoV: average.autoV,
-        operationName: operationPoint && selectOp ? selectOp : undefined,
-        operationHandV: operationPoint?.hand,
-        operationAutoV: operationPoint?.auto,
-      };
+        onHover(toolTip, selectOp);
+      })
+      .on('dblclick', (event) => {
+        const plotNode = graph.node();
+        if (!plotNode || !onDblClick) return;
 
-      onHover(toolTip, selectOp);
-    })
-    .on('dblclick', (event) => {
-      const plotNode = graph.node();
-      if (!plotNode || !onDblClick) return;
+        const [mouseX, mouseY] = d3.pointer(event, plotNode);
+        const operation = nearestOpLine(points, mouseX, mouseY, xScale, yScale, 10);
+        if (operation) onDblClick(operation);
+      })
+      .on('mouseleave', () => onHover(null, null));
 
-      const [mouseX, mouseY] = d3.pointer(event, plotNode);
-      const operation = nearestOpLine(points, mouseX, mouseY, xScale, yScale, 10);
-      if (operation) onDblClick(operation);
-    })
-    .on('mouseleave', () => onHover(null, null));
+  // graph
+  //   .append('g')
+  //   .selectAll('rect')
+  //   .data([0])
+  //   .join('rect')
+  //   .attr('y', 0)
+  //   .attr('x', 0)
+  //   .attr('height', plotHeight)
+  //   .attr('width', plotWidth)
+  //   .attr('fill', '#00000000')
+  //   .on('mousemove', (event) => {
+  //     const plotNode = graph.node();
+  //     if (!plotNode) return;
+
+  //     const [mouseX, mouseY] = d3.pointer(event, plotNode);
+  //     const x = xScale.invert(mouseX);
+  //     const closest = getClosestPoint(x);
+
+  //     const selectOp = nearestOpLine(points, mouseX, mouseY,
+  //       xScale, yScale, 10);
+
+  //     const average = (!closest) ? null : getAverageAtSize(closest.point.size);
+  //     const operationPoint = (selectOp && closest)
+  //       ? getOperationAtSize(selectOp, closest.point.size)
+  //       : null;
+
+  //     const toolTip = (!closest || !average) ? null : {
+  //       size: closest.point.size,
+  //       handV: average.handV,
+  //       autoV: average.autoV,
+  //       operationName: operationPoint && selectOp ? selectOp : undefined,
+  //       operationHandV: operationPoint?.hand,
+  //       operationAutoV: operationPoint?.auto,
+  //     };
+
+  //     onHover(toolTip, selectOp);
+  //   })
+  //   .on('dblclick', (event) => {
+  //     const plotNode = graph.node();
+  //     if (!plotNode || !onDblClick) return;
+
+  //     const [mouseX, mouseY] = d3.pointer(event, plotNode);
+  //     const operation = nearestOpLine(points, mouseX, mouseY, xScale, yScale, 10);
+  //     if (operation) onDblClick(operation);
+  //   })
+  //   .on('mouseleave', () => onHover(null, null));
 
 }
