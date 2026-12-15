@@ -26,13 +26,14 @@ interface OptionsMenuProps {
   rangeMax: [number, number];
 }
 
-export function OptionsMenue({ options, setOptions, rangeMax }: OptionsMenuProps) {
-  const handleRangeChange = (range: [number, number]) => {
-    setOptions({ ...options, range });
-  };
+export function OptionsMenue(_options: OptionsMenuProps) {
+  // { _options, _setOptions, _rangeMax 
+  // const handleRangeChange = (range: [number, number]) => {
+  //   setOptions({ ...options, range });
+  // };
 
-  const from = options.range ? options.range[0] : rangeMax[0];
-  const to = options.range ? options.range[1] : rangeMax[1];
+  // const from = options.range ? options.range[0] : rangeMax[0];
+  // const to = options.range ? options.range[1] : rangeMax[1];
 
   return (
     <div className="options-menu">
