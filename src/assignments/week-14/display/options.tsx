@@ -1,20 +1,20 @@
-import * as RangeSliderPackage from "react-range-slider-input";
-import type { ComponentType } from "react";
-import type { ReactRangeSliderInputProps } from "react-range-slider-input";
+// import * as RangeSliderPackage from "react-range-slider-input";
+// import type { ComponentType } from "react";
+// import type { ReactRangeSliderInputProps } from "react-range-slider-input";
 import "react-range-slider-input/dist/style.css";
 
-function unwrapRangeSliderExport(exportValue: unknown): unknown {
-  let resolved = exportValue;
+// function unwrapRangeSliderExport(exportValue: unknown): unknown {
+//   let resolved = exportValue;
 
-  for (let depth = 0; depth < 3 && typeof resolved === "object" && resolved !== null; depth++) {
-    if (!("default" in resolved)) break;
-    resolved = (resolved as { default: unknown }).default;
-  }
+//   for (let depth = 0; depth < 3 && typeof resolved === "object" && resolved !== null; depth++) {
+//     if (!("default" in resolved)) break;
+//     resolved = (resolved as { default: unknown }).default;
+//   }
 
-  return resolved;
-}
+//   return resolved;
+// }
 
-const RangeSlider = unwrapRangeSliderExport(RangeSliderPackage) as ComponentType<ReactRangeSliderInputProps>;
+// const RangeSlider = unwrapRangeSliderExport(RangeSliderPackage) as ComponentType<ReactRangeSliderInputProps>;
 
 export interface Options {
   range: [number, number]|null;
