@@ -30,6 +30,7 @@ export function LineGraph(
   setToolTip: (tip: LineToolTip | null) => void,
   onRangeChange?: (range: [number, number]|null) => void,
   selectedRange?: [number, number]|null,
+  onRangePreview?: (range: [number, number]|null) => void,
 ) {
   const svgSel = select(svg);
   svgSel.selectAll('*').remove();
@@ -234,6 +235,7 @@ export function LineGraph(
 
   svgSel
     .on('mousemove.range-guide', (event) => {
+      if (event.buttons !== 0) return;
       const plotNode = graph.node();
       if (!plotNode) return;
 
@@ -259,18 +261,46 @@ export function LineGraph(
     return [lower?.size ?? range[0], upper?.size ?? range[1]];
   };
 
+  const getRangeTooltip = (range: [number, number]): string | null => {
+    const [lower, upper] = [Math.min(...range), Math.max(...range)];
+    const selectedPoints = points.filter((point) => point.size >= lower && point.size <= upper);
+    if (selectedPoints.length === 0) return null;
+
+    const averageHand = d3.mean(selectedPoints, (point) => point.hand);
+    const averageAuto = d3.mean(selectedPoints, (point) => point.auto);
+    if (averageHand === undefined || averageAuto === undefined) return null;
+
+    return `Average performance for sizes ${lower.toLocaleString()}-${upper.toLocaleString()}: Hand ${averageHand.toFixed(2)}x; Auto ${averageAuto.toFixed(2)}x`;
+  };
+
+  const updateRangeTooltip = (range: [number, number]) => {
+    const selection = brushGroup.select<SVGRectElement>('.selection');
+    selection.selectAll('title').remove();
+
+    const tooltip = getRangeTooltip(range);
+    if (tooltip) selection.append('title').text(tooltip);
+  };
+
   let isSnapping = false;
 
   const brush = d3.brushX()
     .filter((event) => event.type !== 'wheel' && (event.button === undefined || event.button === 0))
     .extent([[0, 0], [plotWidth, plotHeight]])
     .on('brush', (event) => {
-      if (!event.sourceEvent || isSnapping || !event.selection) return;
+      if (!event.sourceEvent || isSnapping) return;
+      if (!event.selection) {
+        onRangePreview?.(null);
+        return;
+      }
 
       const [rawX0, rawX1] = event.selection as [number, number];
       const lower = getClosestPoint(graphSpace.xScale.invert(rawX0));
       const upper = getClosestPoint(graphSpace.xScale.invert(rawX1));
       if (!lower || !upper) return;
+
+      const range: [number, number] = [lower.size, upper.size];
+      onRangePreview?.(range);
+      updateRangeTooltip(range);
 
       const snappedSelection: [number, number] = [
         graphSpace.xScale(lower.size),
@@ -306,6 +336,7 @@ export function LineGraph(
         graphSpace.xScale.invert(x0),
         graphSpace.xScale.invert(x1),
       ]);
+      updateRangeTooltip(range);
       onRangeChange?.(range);
     })
     ;
@@ -320,5 +351,6 @@ export function LineGraph(
       graphSpace.xScale(snappedRange[0]),
       graphSpace.xScale(snappedRange[1]),
     ]);
+    updateRangeTooltip(snappedRange);
   }
 }

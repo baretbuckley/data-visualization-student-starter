@@ -28,8 +28,9 @@ export function finalDraft() {
 
   const [toolTip, setToolTip] = useState<BarToolTip | null>(null);
   const [lineToolTip, setLineToolTip] = useState<LineToolTip|null>(null);
-  const [options, setOptions] = useState<Options>({ range: [0, 100] });
+  const [options, setOptions] = useState<Options>({ range: null });
   const [rangeBounds, setRangeBounds] = useState<[number, number]>([0, 100]);
+  const [previewRange, setPreviewRange] = useState<[number, number] | null | undefined>(undefined);
 
   const [workingPath, setWorkingPath] = useState<string[]>([]);
   const [useLineChart, setUseLineChart] = useState<boolean>(false);
@@ -153,6 +154,23 @@ export function finalDraft() {
   const comparisonSeries = useMemo(() => {
     return buildComparisonSeries(opClasses, workingPath, compareMode, compareOps);
   }, [opClasses, compareMode, compareOps, workingPath]);
+
+  const rangeAverage = useMemo(() => {
+    const range = previewRange === undefined ? options.range : previewRange;
+    if (!useLineChart || !selectEntry || !range) return null;
+
+    const [rangeStart, rangeEnd] = range;
+    const rangedData = selectEntry.data.filter(
+      (instance) => instance.size >= rangeStart && instance.size <= rangeEnd,
+    );
+    if (rangedData.length === 0) return null;
+
+    const handV = d3.mean(rangedData, (instance) => instance.result.handVect);
+    const autoV = d3.mean(rangedData, (instance) => instance.result.autoVect);
+    if (handV === undefined || autoV === undefined) return null;
+
+    return { range, handV, autoV };
+  }, [useLineChart, selectEntry, options.range, previewRange]);
 
 
   // Get graph dimensions and aspects -----------------------------------------
@@ -332,6 +350,7 @@ export function finalDraft() {
         auto: (d3.mean(values.auto) ?? 0),
       }))
       .sort((a, b) => a.size - b.size);
+
     LineGraph(
       svg,
       points,
@@ -339,8 +358,12 @@ export function finalDraft() {
       selectSize,
       config,
       setLineToolTip,
-      (range) => setOptions({ ...options, range }),
+      (range) => {
+        setPreviewRange(undefined);
+        setOptions({ ...options, range });
+      },
       options.range,
+      (range) => setPreviewRange(range),
     );
   }, [useLineChart, LineGraphSpace, opClasses, workingPath, lineToolTip, config, options.range])
 
@@ -373,9 +396,10 @@ export function finalDraft() {
   }, [compareMode, workingPath, comparisonSeries, compareLineGraphSpace, lineToolTip, selectOp, config]);
 
   useEffect(() => {
+    setPreviewRange(undefined);
     if (!selectEntry?.data.length) {
       setRangeBounds([0, 100]);
-      setOptions({ range: [0, 100] });
+      setOptions({ range: null });
       return;
     }
 
@@ -385,7 +409,7 @@ export function finalDraft() {
       Math.max(...sizes),
     ];
     setRangeBounds(bounds);
-    setOptions({ range: bounds });
+    setOptions({ range: null });
   }, [selectEntry]);
 
   return (
@@ -486,7 +510,7 @@ export function finalDraft() {
               <div><strong>*Double Click to Expand*</strong></div>
             </div>
           )}
-          {lineToolTip && (
+          {(lineToolTip || rangeAverage) && (
             <div 
               className="relative mt-5 min-w-0 flex-1 rounded p-2 shadow-lg"
               style={{
@@ -495,10 +519,25 @@ export function finalDraft() {
                 color: config.siteColors.text,
               }}
             >
-              <div><strong>Operation Size:</strong> {lineToolTip.size}</div>
-              <div><strong>Average Hand Vectorized Speedup:</strong> {lineToolTip.handV.toFixed(2)}x</div>
-              <div><strong>Average Auto Vectorized Speedup:</strong> {lineToolTip.autoV.toFixed(2)}x</div>
-              {compareMode && lineToolTip.operationName && lineToolTip.operationHandV !== undefined && lineToolTip.operationAutoV !== undefined && (
+              {rangeAverage ? (
+                <>
+                  <div><strong>Operation Size Range:</strong> {rangeAverage.range[0]} - {rangeAverage.range[1]}</div>
+                  <div><strong>Average Hand Vectorized Speedup:</strong> {rangeAverage.handV.toFixed(2)}x</div>
+                  <div><strong>Average Auto Vectorized Speedup:</strong> {rangeAverage.autoV.toFixed(2)}x</div>
+                  <OptionsMenue
+                    options={options}
+                    setOptions={setOptions}
+                    rangeMax={rangeBounds}
+                  />
+                </>
+              ) : lineToolTip && (
+                <>
+                  <div><strong>Operation Size:</strong> {lineToolTip.size}</div>
+                  <div><strong>Average Hand Vectorized Speedup:</strong> {lineToolTip.handV.toFixed(2)}x</div>
+                  <div><strong>Average Auto Vectorized Speedup:</strong> {lineToolTip.autoV.toFixed(2)}x</div>
+                </>
+              )}
+              {compareMode && lineToolTip?.operationName && lineToolTip.operationHandV !== undefined && lineToolTip.operationAutoV !== undefined && (
                 <div className="mt-4">
                   <div><strong>Select Operation: {lineToolTip.operationName}</strong></div>
                   <div><strong>Hand Speedup:</strong> {lineToolTip.operationHandV.toFixed(2)}x</div>
@@ -509,7 +548,7 @@ export function finalDraft() {
               
             </div>
           )}
-          {(!toolTip && !lineToolTip && useLineChart) && (
+          {(!toolTip && !lineToolTip && !rangeAverage && useLineChart) && (
             <div
               className="relative mt-5 min-w-0 flex-1 rounded p-2 shadow-lg"
               style={{
