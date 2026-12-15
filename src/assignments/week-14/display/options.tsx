@@ -36,7 +36,7 @@ export function OptionsMenue({ options, setOptions, rangeMax }: OptionsMenuProps
 
   return (
     <div className="options-menu">
-      <div className="title">Select range of matrix sizes to include</div>
+      {/* <div className="title">Select range of matrix sizes to include</div>
 
           <RangeSlider
           value={options.range ? options.range : rangeMax}
@@ -45,7 +45,7 @@ export function OptionsMenue({ options, setOptions, rangeMax }: OptionsMenuProps
           onInput={handleRangeChange}
 
           />
-          Min: {options.range?.[0]} Max: {options.range?.[1]}
+          Min: {options.range?.[0]} Max: {options.range?.[1]} */}
 
       
     </div>

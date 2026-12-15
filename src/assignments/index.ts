@@ -84,6 +84,11 @@ export const assignments: Assignment[] = [
     id: '14',
     name: 'Week 14',
     component: finalDraft,
+  },
+  {
+    id: '15',
+    name: 'Final Project',
+    component: finalDraft,
   }
 ];
 
